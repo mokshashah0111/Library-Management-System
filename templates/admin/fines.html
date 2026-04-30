@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Manage Fines – LibraryMS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0"><i class="bi bi-cash-coin me-2 text-warning"></i>Manage Fines</h2>
+  <div class="d-flex gap-2">
+    <span class="badge bg-danger fs-6 px-3 py-2">
+      {{ unpaid | length }} unpaid
+    </span>
+    <span class="badge bg-secondary fs-6 px-3 py-2">
+      {{ paid | length }} paid
+    </span>
+  </div>
+</div>
+
+<!-- Unpaid Fines -->
+<div class="card border-0 shadow mb-4">
+  <div class="card-header bg-danger text-white">
+    <h5 class="mb-0"><i class="bi bi-exclamation-circle me-2"></i>Unpaid Fines</h5>
+  </div>
+  <div class="card-body p-0">
+    {% if unpaid %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>User</th><th>Book</th><th>Days Late</th><th>Amount</th><th>Date</th><th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fine in unpaid %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ fine.transaction.user.name }}</div>
+              <div class="text-muted small">{{ fine.transaction.user.email }}</div>
+            </td>
+            <td>
+              <a href="{{ url_for('books.detail', book_id=fine.transaction.book_id) }}" class="text-decoration-none">
+                {{ fine.transaction.book.title }}
+              </a>
+            </td>
+            <td>
+              <span class="badge bg-danger">{{ fine.transaction.days_overdue }} days</span>
+            </td>
+            <td class="fw-bold text-danger">₹{{ "%.2f" | format(fine.amount) }}</td>
+            <td class="small">{{ fine.created_at.strftime('%d %b %Y') if fine.created_at else '—' }}</td>
+            <td class="text-center">
+              <form method="POST" action="{{ url_for('admin.mark_fine_paid', fine_id=fine.id) }}"
+                    onsubmit="return confirm('Mark this fine as paid?')">
+                <button type="submit" class="btn btn-sm btn-success">
+                  <i class="bi bi-check-circle me-1"></i>Mark Paid
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted">
+      <i class="bi bi-check-circle display-4 text-success"></i>
+      <p class="mt-2 mb-0">No unpaid fines. All clear!</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Paid Fines -->
+<div class="card border-0 shadow">
+  <div class="card-header bg-secondary text-white">
+    <h5 class="mb-0"><i class="bi bi-check-circle me-2"></i>Paid Fines (recent)</h5>
+  </div>
+  <div class="card-body p-0">
+    {% if paid %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>User</th><th>Book</th><th>Amount</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for fine in paid %}
+          <tr>
+            <td class="fw-semibold">{{ fine.transaction.user.name }}</td>
+            <td>{{ fine.transaction.book.title }}</td>
+            <td class="text-muted">₹{{ "%.2f" | format(fine.amount) }}</td>
+            <td class="small text-muted">{{ fine.created_at.strftime('%d %b %Y') if fine.created_at else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted p-3 mb-0">No paid fines recorded.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Login – LibraryMS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow border-0">
+      <div class="card-header bg-primary text-white text-center py-3">
+        <h4 class="mb-0"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</h4>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('auth.login') }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email address</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" name="email" class="form-control" placeholder="you@example.com" required autofocus />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+            </div>
+          </div>
+          <div class="mb-3 form-check">
+            <input class="form-check-input" type="checkbox" name="remember" id="remember" />
+            <label class="form-check-label" for="remember">Remember me</label>
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Login
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="card-footer text-center bg-light py-3">
+        Don't have an account?
+        <a href="{{ url_for('auth.register') }}" class="fw-semibold">Register here</a>
+      </div>
+    </div>
+
+    <div class="card mt-3 border-0 bg-light text-muted small shadow-sm">
+      <div class="card-body py-2 px-3">
+        <i class="bi bi-info-circle me-1"></i>
+        <strong>Default Admin:</strong> admin@library.com / admin123
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

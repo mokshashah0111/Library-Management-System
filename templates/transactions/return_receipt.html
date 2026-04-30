@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Return Receipt – LibraryMS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+
+    <div class="card shadow border-0">
+      <!-- Header -->
+      <div class="card-header {% if txn.fine %}bg-warning text-dark{% else %}bg-primary text-white{% endif %} text-center py-4">
+        <i class="bi bi-{% if txn.fine %}exclamation-triangle-fill{% else %}arrow-return-left{% endif %} display-4 d-block mb-2"></i>
+        <h3 class="mb-0 fw-bold">Book Returned</h3>
+        <p class="mb-0 {% if txn.fine %}opacity-75{% else %}opacity-75{% endif %} mt-1">
+          Return Receipt &mdash; Transaction #{{ txn.id }}
+        </p>
+      </div>
+
+      <!-- Receipt Body -->
+      <div class="card-body p-4">
+        <div class="receipt-box border rounded-3 p-4 bg-light mb-4">
+
+          <div class="text-center mb-3 pb-3 border-bottom">
+            <i class="bi bi-book-half text-primary fs-3 me-2"></i>
+            <span class="fw-bold fs-5 text-primary">LibraryMS</span>
+            <div class="small text-muted">Official Book Return Receipt</div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="receipt-label">Member Name</div>
+              <div class="receipt-value">{{ txn.user.name }}</div>
+            </div>
+            <div class="col-6">
+              <div class="receipt-label">Member Email</div>
+              <div class="receipt-value">{{ txn.user.email }}</div>
+            </div>
+            <div class="col-12"><hr class="my-1" /></div>
+            <div class="col-12">
+              <div class="receipt-label">Book Title</div>
+              <div class="receipt-value fw-bold fs-5">{{ txn.book.title }}</div>
+            </div>
+            <div class="col-6">
+              <div class="receipt-label">Author</div>
+              <div class="receipt-value">{{ txn.book.author }}</div>
+            </div>
+            <div class="col-6">
+              <div class="receipt-label">Category</div>
+              <div class="receipt-value">
+                <span class="badge bg-secondary">{{ txn.book.category }}</span>
+              </div>
+            </div>
+            <div class="col-12"><hr class="my-1" /></div>
+            <div class="col-4">
+              <div class="receipt-label">Issue Date</div>
+              <div class="receipt-value">{{ txn.issue_date.strftime('%d %b %Y') }}</div>
+            </div>
+            <div class="col-4">
+              <div class="receipt-label">Due Date</div>
+              <div class="receipt-value {% if txn.fine %}text-danger fw-bold{% endif %}">
+                {{ txn.due_date.strftime('%d %b %Y') }}
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="receipt-label">Return Date</div>
+              <div class="receipt-value text-success fw-semibold">
+                {{ txn.return_date.strftime('%d %b %Y') if txn.return_date else '—' }}
+              </div>
+            </div>
+            <div class="col-12"><hr class="my-1" /></div>
+
+            <!-- Fine section -->
+            {% if txn.fine %}
+            <div class="col-12">
+              <div class="alert alert-danger mb-0 d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-bold fs-5 mb-1">
+                    <i class="bi bi-exclamation-triangle me-1"></i>Fine Applied
+                  </div>
+                  <div class="small">
+                    {{ txn.days_overdue }} day(s) overdue &times; ₹1.00/day
+                  </div>
+                </div>
+                <div class="display-6 fw-bold">₹{{ "%.2f" | format(txn.fine.amount) }}</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="receipt-label">Fine Status</div>
+              <div class="receipt-value">
+                {% if txn.fine.paid %}
+                <span class="badge bg-success fs-6">PAID</span>
+                {% else %}
+                <span class="badge bg-danger fs-6">UNPAID — Contact librarian</span>
+                {% endif %}
+              </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+              <div class="alert alert-success mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill fs-4"></i>
+                <div>
+                  <div class="fw-bold">No Fine!</div>
+                  <div class="small">Book returned on time. Thank you!</div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Status Badge -->
+          <div class="text-center mt-4">
+            <span class="badge bg-secondary fs-6 px-4 py-2">
+              <i class="bi bi-bookmark-x me-1"></i>RETURNED
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card-footer bg-light d-flex justify-content-between flex-wrap gap-2 py-3">
+        <button onclick="window.print()" class="btn btn-outline-secondary">
+          <i class="bi bi-printer me-1"></i>Print Receipt
+        </button>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('transactions.my_books') }}" class="btn btn-primary">
+            <i class="bi bi-bookmark-check me-1"></i>My Books
+          </a>
+          <a href="{{ url_for('books.list_books') }}" class="btn btn-outline-primary">
+            <i class="bi bi-journals me-1"></i>Browse Books
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  @media print {
+    nav, footer, .card-footer { display: none !important; }
+    .card { border: none !important; box-shadow: none !important; }
+    .card-header { -webkit-print-color-adjust: exact; }
+    .alert { -webkit-print-color-adjust: exact; }
+  }
+  .receipt-label { font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #6c757d; font-weight: 600; margin-bottom: 2px; }
+  .receipt-value { font-size: 0.95rem; color: #212529; }
+</style>
+{% endblock %}

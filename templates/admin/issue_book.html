@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Issue Book to User – LibraryMS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0"><i class="bi bi-bookmark-plus me-2 text-primary"></i>Issue Book to User</h2>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Dashboard
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow border-0">
+      <div class="card-header bg-primary text-white py-3">
+        <h5 class="mb-0"><i class="bi bi-person-check me-2"></i>Select User &amp; Book</h5>
+      </div>
+      <div class="card-body p-4">
+        {% if not users %}
+        <div class="alert alert-warning">
+          <i class="bi bi-exclamation-triangle me-2"></i>No registered users found.
+          <a href="{{ url_for('auth.register') }}">Register a user</a> first.
+        </div>
+        {% elif not books %}
+        <div class="alert alert-warning">
+          <i class="bi bi-exclamation-triangle me-2"></i>No available books at the moment.
+          <a href="{{ url_for('books.add_book') }}">Add a book</a> first.
+        </div>
+        {% else %}
+        <form method="POST" action="{{ url_for('admin.admin_issue_book') }}">
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Select User <span class="text-danger">*</span></label>
+            <select name="user_id" class="form-select form-select-lg" required>
+              <option value="">— Choose a registered user —</option>
+              {% for user in users %}
+              <option value="{{ user.id }}">{{ user.name }} ({{ user.email }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Select Book <span class="text-danger">*</span></label>
+            <select name="book_id" class="form-select form-select-lg" required>
+              <option value="">— Choose an available book —</option>
+              {% for book in books %}
+              <option value="{{ book.id }}">
+                {{ book.title }} — {{ book.author }}
+                ({{ book.available_copies }} left)
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="alert alert-info small">
+            <i class="bi bi-info-circle me-1"></i>
+            The book will be issued for <strong>14 days</strong>.
+            A fine of <strong>₹1.00/day</strong> applies for late returns.
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="bi bi-bookmark-plus me-1"></i>Issue Book
+            </button>
+          </div>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

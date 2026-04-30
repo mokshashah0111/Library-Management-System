@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}My Books – LibraryMS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0"><i class="bi bi-bookmark-check me-2 text-primary"></i>My Books</h2>
+  <a href="{{ url_for('books.list_books') }}" class="btn btn-outline-primary">
+    <i class="bi bi-journals me-1"></i>Browse Books
+  </a>
+</div>
+
+<!-- Active Issues -->
+<div class="card shadow border-0 mb-4">
+  <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-book-fill me-2"></i>Currently Issued</h5>
+    <span class="badge bg-white text-primary">{{ active | length }}</span>
+  </div>
+  <div class="card-body p-0">
+    {% if active %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Book</th>
+            <th>Author</th>
+            <th>Issued On</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for txn in active %}
+          <tr>
+            <td>
+              <a href="{{ url_for('books.detail', book_id=txn.book_id) }}" class="fw-semibold text-decoration-none">
+                {{ txn.book.title }}
+              </a>
+            </td>
+            <td class="text-muted small">{{ txn.book.author }}</td>
+            <td class="small">{{ txn.issue_date.strftime('%d %b %Y') }}</td>
+            <td class="small {% if txn.is_overdue %}text-danger fw-bold{% endif %}">
+              {{ txn.due_date.strftime('%d %b %Y') }}
+            </td>
+            <td>
+              {% if txn.is_overdue %}
+              <span class="badge bg-danger">Overdue · {{ txn.days_overdue }}d · ₹{{ txn.calculated_fine }}</span>
+              {% else %}
+              <span class="badge bg-success">On Time</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              <form method="POST" action="{{ url_for('transactions.return_book', txn_id=txn.id) }}"
+                    onsubmit="return confirm('Return this book?')">
+                <button type="submit" class="btn btn-sm btn-outline-warning">
+                  <i class="bi bi-arrow-return-left me-1"></i>Return
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted">
+      <i class="bi bi-inbox display-5"></i>
+      <p class="mt-2 mb-0">You have no books currently issued.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Overdue -->
+{% if overdue %}
+<div class="card shadow border-0 border-start border-danger border-3 mb-4">
+  <div class="card-header bg-danger text-white d-flex justify-content-between">
+    <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Overdue Books</h5>
+    <span class="badge bg-white text-danger">{{ overdue | length }}</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Book</th><th>Due Date</th><th>Days Late</th><th>Fine</th><th class="text-center">Return</th></tr>
+        </thead>
+        <tbody>
+          {% for txn in overdue %}
+          <tr class="table-danger">
+            <td class="fw-semibold">{{ txn.book.title }}</td>
+            <td>{{ txn.due_date.strftime('%d %b %Y') }}</td>
+            <td><span class="badge bg-danger">{{ txn.days_overdue }} days</span></td>
+            <td class="fw-bold text-danger">₹{{ txn.calculated_fine }}</td>
+            <td class="text-center">
+              <form method="POST" action="{{ url_for('transactions.return_book', txn_id=txn.id) }}"
+                    onsubmit="return confirm('Return this book? A fine will be applied.')">
+                <button type="submit" class="btn btn-sm btn-danger">
+                  <i class="bi bi-arrow-return-left me-1"></i>Return
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- History -->
+<div class="card shadow border-0">
+  <div class="card-header bg-secondary text-white d-flex justify-content-between">
+    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Return History</h5>
+    <span class="badge bg-white text-secondary">{{ history | length }}</span>
+  </div>
+  <div class="card-body p-0">
+    {% if history %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Book</th><th>Issued</th><th>Returned</th><th>Fine</th></tr>
+        </thead>
+        <tbody>
+          {% for txn in history %}
+          <tr>
+            <td>
+              <a href="{{ url_for('books.detail', book_id=txn.book_id) }}" class="fw-semibold text-decoration-none">
+                {{ txn.book.title }}
+              </a>
+            </td>
+            <td class="small">{{ txn.issue_date.strftime('%d %b %Y') }}</td>
+            <td class="small">{{ txn.return_date.strftime('%d %b %Y') if txn.return_date else '—' }}</td>
+            <td>
+              {% if txn.fine %}
+                <span class="badge {% if txn.fine.paid %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+                  ₹{{ txn.fine.amount }} {% if txn.fine.paid %}(paid){% else %}(unpaid){% endif %}
+                </span>
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted">
+      <i class="bi bi-inbox display-5"></i>
+      <p class="mt-2 mb-0">No return history yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

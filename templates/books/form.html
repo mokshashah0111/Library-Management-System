@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Book – LibraryMS{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('books.list_books') }}">Books</a></li>
+    {% if book %}
+    <li class="breadcrumb-item"><a href="{{ url_for('books.detail', book_id=book.id) }}">{{ book.title }}</a></li>
+    {% endif %}
+    <li class="breadcrumb-item active">{{ action }} Book</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow border-0">
+      <div class="card-header {% if action == 'Add' %}bg-primary{% else %}bg-warning{% endif %} text-white py-3">
+        <h4 class="mb-0">
+          <i class="bi bi-{% if action == 'Add' %}plus-circle{% else %}pencil{% endif %} me-2"></i>
+          {{ action }} Book
+        </h4>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+              <input type="text" name="title" class="form-control"
+                     value="{{ book.title if book else '' }}" required placeholder="e.g. Introduction to Algorithms" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Published Year</label>
+              <input type="number" name="published_year" class="form-control" min="1000" max="2100"
+                     value="{{ book.published_year if book and book.published_year else '' }}"
+                     placeholder="e.g. 2023" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Author <span class="text-danger">*</span></label>
+              <input type="text" name="author" class="form-control"
+                     value="{{ book.author if book else '' }}" required placeholder="e.g. Thomas H. Cormen" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+              <select name="category" class="form-select" required>
+                <option value="">— Select a category —</option>
+                {% for cat in categories %}
+                <option value="{{ cat.name }}"
+                  {% if book and book.category == cat.name %}selected{% endif %}>
+                  {{ cat.name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">ISBN</label>
+              <input type="text" name="isbn" class="form-control"
+                     value="{{ book.isbn if book and book.isbn else '' }}" placeholder="e.g. 978-0-262-03384-8" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Total Copies <span class="text-danger">*</span></label>
+              <input type="number" name="total_copies" class="form-control" min="1"
+                     value="{{ book.total_copies if book else 1 }}" required />
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Description</label>
+              <textarea name="description" class="form-control" rows="4"
+                        placeholder="Brief description of the book…">{{ book.description if book and book.description else '' }}</textarea>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn {% if action == 'Add' %}btn-primary{% else %}btn-warning{% endif %} btn-lg px-4">
+              <i class="bi bi-{% if action == 'Add' %}plus-circle{% else %}save{% endif %} me-1"></i>
+              {{ action }} Book
+            </button>
+            {% if book %}
+            <a href="{{ url_for('books.detail', book_id=book.id) }}" class="btn btn-outline-secondary btn-lg">
+              Cancel
+            </a>
+            {% else %}
+            <a href="{{ url_for('books.list_books') }}" class="btn btn-outline-secondary btn-lg">
+              Cancel
+            </a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

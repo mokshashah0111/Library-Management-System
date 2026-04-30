@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – LibraryMS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0"><i class="bi bi-speedometer2 me-2 text-primary"></i>Admin Dashboard</h2>
+  <span class="badge bg-warning text-dark fs-6 px-3 py-2">
+    <i class="bi bi-shield-lock me-1"></i>Admin Panel
+  </span>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card border-0 shadow-sm h-100 bg-primary text-white">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-white bg-opacity-25 rounded-3 p-3">
+          <i class="bi bi-journals display-6"></i>
+        </div>
+        <div>
+          <div class="display-6 fw-bold">{{ total_books }}</div>
+          <div class="small opacity-75">Total Books</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card border-0 shadow-sm h-100 bg-success text-white">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-white bg-opacity-25 rounded-3 p-3">
+          <i class="bi bi-people display-6"></i>
+        </div>
+        <div>
+          <div class="display-6 fw-bold">{{ total_users }}</div>
+          <div class="small opacity-75">Registered Users</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card border-0 shadow-sm h-100 bg-info text-white">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-white bg-opacity-25 rounded-3 p-3">
+          <i class="bi bi-tags display-6"></i>
+        </div>
+        <div>
+          <div class="display-6 fw-bold">{{ total_categories }}</div>
+          <div class="small opacity-75">Book Categories</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card border-0 shadow-sm h-100 {% if overdue_count > 0 %}bg-danger{% else %}bg-secondary{% endif %} text-white">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-white bg-opacity-25 rounded-3 p-3">
+          <i class="bi bi-bookmark-fill display-6"></i>
+        </div>
+        <div>
+          <div class="display-6 fw-bold">{{ active_issues }}</div>
+          <div class="small opacity-75">Active Issues
+            {% if overdue_count > 0 %}
+            <span class="badge bg-white text-danger ms-1">{{ overdue_count }} overdue</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card border-0 shadow-sm h-100 bg-warning text-dark">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-dark bg-opacity-10 rounded-3 p-3">
+          <i class="bi bi-cash-coin display-6"></i>
+        </div>
+        <div>
+          <div class="display-6 fw-bold">₹{{ "%.2f" | format(unpaid_fines) }}</div>
+          <div class="small opacity-75">Unpaid Fines (₹{{ "%.2f" | format(total_fines) }} total)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body d-flex flex-wrap gap-2">
+        <a href="{{ url_for('books.add_book') }}" class="btn btn-primary">
+          <i class="bi bi-plus-circle me-1"></i>Add Book
+        </a>
+        <a href="{{ url_for('admin.admin_issue_book') }}" class="btn btn-info text-white">
+          <i class="bi bi-bookmark-plus me-1"></i>Issue Book to User
+        </a>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-success">
+          <i class="bi bi-people me-1"></i>Manage Users
+        </a>
+        <a href="{{ url_for('admin.categories') }}" class="btn btn-secondary">
+          <i class="bi bi-tags me-1"></i>Categories
+        </a>
+        <a href="{{ url_for('admin.fines') }}" class="btn btn-warning">
+          <i class="bi bi-cash-coin me-1"></i>Manage Fines
+        </a>
+        <a href="{{ url_for('admin.defaulters') }}" class="btn btn-danger">
+          <i class="bi bi-exclamation-triangle me-1"></i>Defaulters
+        </a>
+        <a href="{{ url_for('admin.all_transactions') }}" class="btn btn-outline-dark">
+          <i class="bi bi-arrow-left-right me-1"></i>All Transactions
+        </a>
+        <a href="{{ url_for('books.list_books') }}" class="btn btn-outline-secondary">
+          <i class="bi bi-journals me-1"></i>View Catalogue
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="card border-0 shadow">
+  <div class="card-header bg-dark text-white">
+    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Transactions</h5>
+  </div>
+  <div class="card-body p-0">
+    {% if recent_transactions %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th><th>User</th><th>Book</th><th>Issued</th><th>Due</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for txn in recent_transactions %}
+          <tr>
+            <td class="text-muted small">{{ txn.id }}</td>
+            <td>
+              <div class="fw-semibold">{{ txn.user.name }}</div>
+              <div class="text-muted small">{{ txn.user.email }}</div>
+            </td>
+            <td>
+              <a href="{{ url_for('books.detail', book_id=txn.book_id) }}" class="text-decoration-none">
+                {{ txn.book.title }}
+              </a>
+            </td>
+            <td class="small">{{ txn.issue_date.strftime('%d %b %Y') }}</td>
+            <td class="small {% if txn.status in ['overdue'] %}text-danger fw-bold{% endif %}">
+              {{ txn.due_date.strftime('%d %b %Y') }}
+            </td>
+            <td>
+              <span class="badge
+                {% if txn.status == 'returned' %}bg-secondary
+                {% elif txn.status == 'overdue' %}bg-danger
+                {% else %}bg-success{% endif %}">
+                {{ txn.status | capitalize }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted p-3 mb-0">No transactions yet.</p>
+    {% endif %}
+  </div>
+  {% if recent_transactions %}
+  <div class="card-footer text-end">
+    <a href="{{ url_for('admin.all_transactions') }}" class="btn btn-sm btn-outline-primary">
+      View All Transactions <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

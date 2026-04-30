@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Issue Receipt – LibraryMS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+
+    <!-- Receipt Card -->
+    <div class="card shadow border-0">
+      <!-- Header -->
+      <div class="card-header bg-success text-white text-center py-4">
+        <i class="bi bi-check-circle-fill display-4 d-block mb-2"></i>
+        <h3 class="mb-0 fw-bold">Book Issued Successfully</h3>
+        <p class="mb-0 opacity-75 mt-1">Issue Receipt &mdash; Transaction #{{ txn.id }}</p>
+      </div>
+
+      <!-- Receipt Body -->
+      <div class="card-body p-4">
+        <div class="receipt-box border rounded-3 p-4 bg-light mb-4">
+
+          <!-- Library branding line -->
+          <div class="text-center mb-3 pb-3 border-bottom">
+            <i class="bi bi-book-half text-primary fs-3 me-2"></i>
+            <span class="fw-bold fs-5 text-primary">LibraryMS</span>
+            <div class="small text-muted">Official Book Issue Receipt</div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="receipt-label">Member Name</div>
+              <div class="receipt-value">{{ txn.user.name }}</div>
+            </div>
+            <div class="col-6">
+              <div class="receipt-label">Member Email</div>
+              <div class="receipt-value">{{ txn.user.email }}</div>
+            </div>
+            {% if txn.user.mobile %}
+            <div class="col-6">
+              <div class="receipt-label">Mobile</div>
+              <div class="receipt-value">{{ txn.user.mobile }}</div>
+            </div>
+            {% endif %}
+            <div class="col-12"><hr class="my-1" /></div>
+            <div class="col-12">
+              <div class="receipt-label">Book Title</div>
+              <div class="receipt-value fw-bold fs-5">{{ txn.book.title }}</div>
+            </div>
+            <div class="col-6">
+              <div class="receipt-label">Author</div>
+              <div class="receipt-value">{{ txn.book.author }}</div>
+            </div>
+            <div class="col-6">
+              <div class="receipt-label">Category</div>
+              <div class="receipt-value">
+                <span class="badge bg-secondary">{{ txn.book.category }}</span>
+              </div>
+            </div>
+            {% if txn.book.isbn %}
+            <div class="col-6">
+              <div class="receipt-label">ISBN</div>
+              <div class="receipt-value">{{ txn.book.isbn }}</div>
+            </div>
+            {% endif %}
+            <div class="col-12"><hr class="my-1" /></div>
+            <div class="col-6">
+              <div class="receipt-label">Issue Date</div>
+              <div class="receipt-value text-success fw-semibold">
+                {{ txn.issue_date.strftime('%d %B %Y') }}
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="receipt-label">Due Date</div>
+              <div class="receipt-value text-danger fw-semibold">
+                {{ txn.due_date.strftime('%d %B %Y') }}
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="receipt-label">Loan Period</div>
+              <div class="receipt-value">14 days</div>
+            </div>
+            <div class="col-6">
+              <div class="receipt-label">Late Fine Rate</div>
+              <div class="receipt-value">₹1.00 / day</div>
+            </div>
+          </div>
+
+          <!-- Status Badge -->
+          <div class="text-center mt-4">
+            <span class="badge bg-success fs-6 px-4 py-2">
+              <i class="bi bi-bookmark-check me-1"></i>ISSUED
+            </span>
+          </div>
+        </div>
+
+        <!-- Note -->
+        <div class="alert alert-warning d-flex gap-2 align-items-start mb-0">
+          <i class="bi bi-info-circle-fill mt-1 flex-shrink-0"></i>
+          <div class="small">
+            Please return <strong>{{ txn.book.title }}</strong> by
+            <strong>{{ txn.due_date.strftime('%d %B %Y') }}</strong>.
+            Late returns incur a fine of <strong>₹1.00 per day</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card-footer bg-light d-flex justify-content-between flex-wrap gap-2 py-3">
+        <button onclick="window.print()" class="btn btn-outline-secondary">
+          <i class="bi bi-printer me-1"></i>Print Receipt
+        </button>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('transactions.my_books') }}" class="btn btn-primary">
+            <i class="bi bi-bookmark-check me-1"></i>My Books
+          </a>
+          <a href="{{ url_for('books.list_books') }}" class="btn btn-outline-primary">
+            <i class="bi bi-journals me-1"></i>Browse More
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  @media print {
+    nav, footer, .card-footer, .alert { display: none !important; }
+    .card { border: none !important; box-shadow: none !important; }
+    .card-header { -webkit-print-color-adjust: exact; }
+  }
+  .receipt-label { font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #6c757d; font-weight: 600; margin-bottom: 2px; }
+  .receipt-value { font-size: 0.95rem; color: #212529; }
+</style>
+{% endblock %}
